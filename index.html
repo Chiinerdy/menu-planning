@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Bữa Việt — Kế Hoạch Ăn Uống Nhóm</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#c0392b;--redp:#fdf2f0;
+  --grn:#1d6f45;--grn2:#27ae60;--grnp:#edfaf1;
+  --org:#c86a00;--orgp:#fff4e8;
+  --blu:#1a5faa;--blup:#eef4fd;
+  --yel:#d4a017;--yelp:#fffbe8;
+  --ink:#1a1208;--ink2:#4a3a28;--ink3:#8a7a68;
+  --bg:#fdf8f2;--bgw:#faf3e8;--wh:#fff;--bd:#e5ddd0;
+  --s1:0 2px 10px rgba(26,18,8,.07);
+  --s2:0 6px 28px rgba(26,18,8,.11);
+  --s3:0 14px 50px rgba(26,18,8,.16);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14px;}
+a{color:var(--blu);}
+
+/* ── SETUP ── */
+#setupScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;background:linear-gradient(135deg,#1a1208,#2d1f0e,#1a1208);}
+.setup-card{background:var(--wh);border-radius:20px;padding:2rem;max-width:560px;width:100%;box-shadow:var(--s3);}
+.setup-logo{text-align:center;margin-bottom:1.5rem;}
+.setup-logo h1{font-family:'Lora',serif;font-size:2rem;}
+.setup-logo h1 em{color:#f0c040;font-style:italic;}
+.setup-logo p{font-size:.84rem;color:var(--ink3);margin-top:.4rem;line-height:1.6;}
+.step{background:var(--bgw);border-radius:12px;padding:.95rem 1.1rem;margin-bottom:.85rem;border-left:3px solid var(--red);}
+.step-n{font-size:.6rem;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:.07em;margin-bottom:.28rem;}
+.step-t{font-size:.86rem;font-weight:700;margin-bottom:.3rem;}
+.step-d{font-size:.77rem;color:var(--ink3);line-height:1.7;}
+.step-d code{background:#f0ebe3;padding:1px 5px;border-radius:4px;font-family:monospace;font-size:.77rem;color:var(--red);}
+.inp-row{display:flex;gap:.5rem;margin-top:.55rem;flex-wrap:wrap;}
+.inp-row input{flex:1;min-width:160px;padding:.5rem .8rem;border:1.5px solid var(--bd);border-radius:8px;font-family:'Nunito',sans-serif;font-size:.85rem;outline:none;}
+.inp-row input:focus{border-color:var(--red);}
+.conn-msg{font-size:.74rem;font-weight:700;padding:.38rem .7rem;border-radius:8px;margin-top:.5rem;display:none;align-items:center;gap:.4rem;}
+.conn-ok{background:var(--grnp);color:var(--grn);}
+.conn-err{background:var(--redp);color:var(--red);}
+.conn-load{background:var(--yelp);color:var(--org);}
+
+/* ── BUTTONS ── */
+.btn{padding:.5rem 1rem;border-radius:9px;border:none;font-family:'Nunito',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:.28rem;line-height:1.2;white-space:nowrap;}
+.btn-r{background:var(--red);color:#fff;}.btn-r:hover{background:#a93226;transform:translateY(-1px);}
+.btn-g{background:var(--grn);color:#fff;}.btn-g:hover{background:#155232;transform:translateY(-1px);}
+.btn-gh{background:var(--wh);color:var(--ink2);border:1.5px solid var(--bd);}.btn-gh:hover{border-color:var(--ink3);}
+.btn-sm{padding:.34rem .7rem;font-size:.71rem;}
+.btn-full{width:100%;justify-content:center;padding:.68rem;font-size:.88rem;margin-top:.4rem;}
+
+/* ── APP ── */
+#app{display:none;}
+header{background:var(--ink);height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 1rem;position:sticky;top:0;z-index:400;box-shadow:0 2px 14px rgba(0,0,0,.3);}
+.logo{font-family:'Lora',serif;font-size:1.2rem;color:var(--bgw);flex-shrink:0;}
+.logo em{color:#f0c040;font-style:italic;}
+nav{display:flex;gap:1px;overflow-x:auto;scrollbar-width:none;}
+nav::-webkit-scrollbar{display:none;}
+nav button{background:none;border:none;color:#aaa;padding:.38rem .65rem;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:.22rem;white-space:nowrap;}
+nav button.on{color:#f0c040;background:rgba(240,192,64,.15);}
+.hdr-r{display:flex;align-items:center;gap:.45rem;flex-shrink:0;}
+.sync-pill{font-size:.63rem;font-weight:700;padding:.18rem .45rem;border-radius:6px;transition:all .3s;}
+.sp-idle{background:rgba(255,255,255,.08);color:#666;}
+.sp-busy{background:rgba(212,160,23,.2);color:#f0c040;}
+.sp-ok{background:rgba(29,111,69,.25);color:#4ade80;}
+.sp-err{background:rgba(192,57,43,.25);color:#f87171;}
+.user-pill{background:rgba(255,255,255,.1);color:#f0c040;border:none;border-radius:8px;padding:.25rem .55rem;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.7rem;font-weight:700;display:flex;align-items:center;gap:.28rem;}
+.av{width:19px;height:19px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;flex-shrink:0;}
+
+.wrap{max-width:1380px;margin:0 auto;padding:1rem;}
+.page{display:none;animation:fi .22s ease;}
+.page.on{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:.9rem;gap:.6rem;flex-wrap:wrap;}
+.pt{font-family:'Lora',serif;font-size:1.45rem;font-weight:700;line-height:1;}
+.ps{font-size:.7rem;color:var(--ink3);margin-top:.18rem;}
+
+/* activity */
+.act-panel{position:fixed;top:54px;right:0;width:272px;max-height:65vh;background:var(--wh);border-radius:0 0 0 14px;box-shadow:-4px 4px 24px rgba(0,0,0,.14);z-index:300;display:flex;flex-direction:column;transform:translateX(110%);transition:transform .25s;}
+.act-panel.open{transform:none;}
+.act-hd{background:var(--ink);padding:.65rem .9rem;display:flex;justify-content:space-between;align-items:center;}
+.act-hd span{color:#f0c040;font-weight:700;font-size:.78rem;}
+.act-hd button{background:none;border:none;color:#aaa;cursor:pointer;font-size:.95rem;}
+.act-body{overflow-y:auto;flex:1;padding:.7rem;}
+.act-item{display:flex;gap:.45rem;padding:.35rem 0;border-bottom:1px solid var(--bgw);}
+.act-user{font-size:.73rem;font-weight:700;}
+.act-act{font-size:.67rem;color:var(--ink3);}
+.act-t{font-size:.6rem;color:#bbb;}
+.act-ft{padding:.45rem .7rem;background:var(--bgw);font-size:.65rem;color:var(--ink3);text-align:center;}
+
+/* nut strip */
+.nut-strip{background:var(--ink);border-radius:12px;padding:.85rem 1rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-bottom:.9rem;}
+.ns-it{text-align:center;}
+.ns-v{font-family:'Lora',serif;font-size:1.15rem;font-weight:700;line-height:1;}
+.ns-l{font-size:.55rem;color:#999;text-transform:uppercase;letter-spacing:.06em;margin-top:1px;}
+.ns-tr{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:3px;overflow:hidden;}
+.ns-fi{height:100%;border-radius:2px;transition:width .6s ease;}
+.warn{background:#fff8e1;border:1.5px solid #f0c040;border-radius:10px;padding:.65rem .85rem;margin-bottom:.85rem;display:none;flex-direction:column;gap:.3rem;}
+.warn.show{display:flex;}
+.warn-h{font-size:.67rem;font-weight:800;color:#7a5800;}
+.warn-chips{display:flex;flex-wrap:wrap;gap:.28rem;}
+.wchip{background:var(--wh);border:1.5px solid #f0c040;border-radius:14px;padding:.15rem .5rem;font-size:.67rem;color:#7a5800;font-weight:700;}
+
+/* week */
+.week-wrap{display:grid;grid-template-columns:repeat(7,1fr);gap:.6rem;}
+.dc{background:var(--wh);border-radius:11px;overflow:hidden;box-shadow:var(--s1);}
+.dh{background:var(--ink);padding:.45rem .3rem;text-align:center;}
+.dn{font-size:.52rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#f0c040;}
+.dd{font-family:'Lora',serif;font-size:1.05rem;color:#fff;line-height:1.1;}
+.today .dh{background:var(--red);}
+.ds{padding:.35rem;display:flex;flex-direction:column;gap:.28rem;}
+.slot{border:1.5px dashed var(--bd);border-radius:7px;padding:.32rem;min-height:52px;cursor:pointer;transition:all .15s;position:relative;}
+.slot.drag-over{border-color:#f0c040;background:var(--yelp);border-style:solid;}
+.slot.filled{border-style:solid;border-color:rgba(240,192,64,.4);background:#fffcf0;cursor:grab;}
+.slot.drag-src{opacity:.3;}
+.slot-lbl{font-size:.5rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.12rem;}
+.slot-empty{font-size:.58rem;color:#ccc;text-align:center;padding-top:.35rem;}
+.chip-top{display:flex;align-items:flex-start;gap:.22rem;}
+.chip-em{font-size:.85rem;flex-shrink:0;}
+.chip-nm{font-size:.62rem;font-weight:700;line-height:1.2;flex:1;}
+.chip-cal{font-size:.53rem;color:var(--red);font-weight:700;margin-top:1px;}
+.slot-del{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--red);color:#fff;font-size:6px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;}
+.slot:hover .slot-del{opacity:1;}
+
+/* shop */
+.shop{background:var(--wh);border-radius:12px;box-shadow:var(--s1);margin-top:1rem;overflow:hidden;}
+.shop-hd{background:var(--grn);padding:.75rem .9rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35rem;}
+.shop-hd h3{font-family:'Lora',serif;font-size:.95rem;color:#fff;}
+.shop-hd small{font-size:.65rem;color:rgba(255,255,255,.75);}
+.shop-bd{padding:.85rem;}
+.shop-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:.7rem;}
+.shop-cat h4{font-size:.63rem;font-weight:800;text-transform:uppercase;color:var(--ink3);margin-bottom:.3rem;padding-bottom:.25rem;border-bottom:1.5px solid var(--bd);}
+.shop-row{display:flex;align-items:center;gap:.4rem;padding:.2rem 0;}
+.shop-cb{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--bd);cursor:pointer;flex-shrink:0;appearance:none;background:var(--wh);position:relative;transition:all .15s;}
+.shop-cb:checked{background:var(--grn);border-color:var(--grn);}
+.shop-cb:checked::after{content:'✓';position:absolute;top:-1px;left:2px;font-size:9px;color:#fff;font-weight:800;}
+.shop-cb:checked+.shop-nm{text-decoration:line-through;color:var(--ink3);}
+.shop-nm{font-size:.75rem;flex:1;}
+.shop-qt{font-size:.65rem;color:var(--ink3);font-weight:700;}
+.shop-empty{text-align:center;padding:1.3rem;color:var(--ink3);font-size:.8rem;}
+
+/* dishes */
+.tb{display:flex;gap:.5rem;margin-bottom:.85rem;flex-wrap:wrap;}
+.si{flex:1;min-width:150px;background:var(--wh);border:1.5px solid var(--bd);border-radius:9px;padding:.45rem .75rem;font-family:'Nunito',sans-serif;font-size:.8rem;color:var(--ink);outline:none;transition:border-color .18s;}
+.si:focus{border-color:var(--red);}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:.75rem;}
+.dcard{background:var(--wh);border-radius:11px;overflow:hidden;box-shadow:var(--s1);transition:transform .2s,box-shadow .2s;}
+.dcard:hover{transform:translateY(-2px);box-shadow:var(--s2);}
+.dthumb{height:68px;display:flex;align-items:center;justify-content:center;font-size:2.1rem;background:linear-gradient(135deg,var(--bgw),var(--bg));position:relative;}
+.dbadge{position:absolute;top:5px;right:5px;font-size:.5rem;font-weight:800;text-transform:uppercase;padding:2px 5px;border-radius:10px;}
+.dbody{padding:.65rem;}
+.dname{font-family:'Lora',serif;font-size:.88rem;font-weight:700;margin-bottom:.18rem;}
+.dings{font-size:.63rem;color:var(--ink3);margin-bottom:.42rem;line-height:1.5;}
+.dpills{display:flex;flex-wrap:wrap;gap:.18rem;margin-bottom:.5rem;}
+.pill{font-size:.56rem;padding:2px 4px;border-radius:7px;font-weight:700;}
+.dacts{display:flex;gap:.28rem;}
+.da{flex:1;padding:.28rem;border-radius:6px;border:none;font-size:.62rem;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;transition:all .14s;}
+
+/* modal */
+.ovl{position:fixed;inset:0;background:rgba(8,6,3,.65);backdrop-filter:blur(5px);z-index:600;display:flex;align-items:flex-start;justify-content:center;opacity:0;pointer-events:none;transition:opacity .22s;padding:1rem;overflow-y:auto;}
+.ovl.on{opacity:1;pointer-events:all;}
+.modal{background:var(--wh);border-radius:16px;padding:1.35rem;width:530px;max-width:100%;margin:auto;transform:scale(.95) translateY(8px);transition:transform .22s;box-shadow:var(--s3);}
+.ovl.on .modal{transform:scale(1) translateY(0);}
+.mt{font-family:'Lora',serif;font-size:1.15rem;font-weight:700;margin-bottom:.9rem;}
+.fg{margin-bottom:.75rem;}
+.fg label{display:block;font-size:.65rem;font-weight:800;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.28rem;}
+input[type=text],input[type=number],textarea,select{width:100%;padding:.48rem .75rem;border:1.5px solid var(--bd);border-radius:8px;font-family:'Nunito',sans-serif;font-size:.8rem;color:var(--ink);outline:none;transition:border-color .18s;background:var(--wh);}
+input:focus,textarea:focus,select:focus{border-color:var(--red);}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;}
+.mf{display:flex;gap:.45rem;justify-content:flex-end;margin-top:.9rem;flex-wrap:wrap;}
+.ing-row{display:flex;gap:.38rem;flex-wrap:wrap;}
+.ing-row .in{flex:2.5;min-width:95px;}
+.ing-row .iq{flex:1;min-width:52px;}
+.ing-row .iu{flex:1;min-width:52px;}
+.ing-list{margin-top:.4rem;display:flex;flex-direction:column;gap:.22rem;max-height:120px;overflow-y:auto;}
+.ing-item{display:flex;align-items:center;gap:.3rem;background:var(--redp);border-radius:6px;padding:.25rem .5rem;}
+.ing-item .in{flex:1;font-size:.7rem;font-weight:600;background:none;border:none;padding:0;}
+.ing-item .iq{font-size:.65rem;color:var(--ink3);}
+.ing-item button{background:none;border:none;color:var(--red);cursor:pointer;font-size:.68rem;}
+.ai-box{background:linear-gradient(135deg,#fffbf0,#fff8e8);border:1.5px solid var(--yel);border-radius:10px;padding:.8rem;margin-bottom:.75rem;}
+.ai-box h4{font-size:.67rem;font-weight:800;color:var(--yel);text-transform:uppercase;margin-bottom:.3rem;}
+.ai-btn{width:100%;padding:.55rem;background:var(--yel);color:#fff;border:none;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.75rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.3rem;}
+.ai-btn:disabled{background:#ccc;cursor:not-allowed;}
+.sl-list{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:.32rem;}
+.sl-item{display:flex;align-items:center;gap:.6rem;padding:.5rem .6rem;border-radius:9px;cursor:pointer;border:1.5px solid transparent;transition:background .13s;}
+.sl-item:hover{background:var(--bgw);border-color:var(--bd);}
+
+/* recommend */
+.rec-box{background:var(--wh);border-radius:12px;padding:1.1rem;box-shadow:var(--s1);margin-bottom:1rem;}
+.goal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:.9rem;}
+.gc{border:2px solid var(--bd);border-radius:11px;padding:.7rem .45rem;text-align:center;cursor:pointer;transition:all .18s;}
+.gc.on{border-color:var(--red);background:var(--redp);}
+.gc-i{font-size:1.7rem;margin-bottom:.18rem;}
+.gc-n{font-size:.7rem;font-weight:700;color:var(--ink2);}
+.mode-tabs{display:flex;gap:.38rem;margin-bottom:.8rem;flex-wrap:wrap;}
+.mtab{flex:1;padding:.4rem;border-radius:8px;border:1.5px solid var(--bd);background:var(--wh);font-family:'Nunito',sans-serif;font-size:.7rem;font-weight:700;cursor:pointer;text-align:center;transition:all .18s;color:var(--ink2);}
+.mtab.on{background:var(--red);color:#fff;border-color:var(--red);}
+.p-box{border-radius:10px;padding:.8rem;margin-bottom:.85rem;}
+.p-box h4{font-size:.68rem;font-weight:800;text-transform:uppercase;margin-bottom:.6rem;}
+.ni-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;}
+.ni label{display:block;font-size:.6rem;font-weight:700;color:var(--ink3);margin-bottom:.18rem;}
+.ni input{padding:.4rem .55rem;font-size:.78rem;}
+.rec-week{display:grid;grid-template-columns:repeat(7,1fr);gap:.6rem;}
+.rday{background:var(--wh);border-radius:11px;padding:.75rem;box-shadow:var(--s1);}
+.rday-t{font-size:.6rem;font-weight:800;text-transform:uppercase;color:var(--red);margin-bottom:.5rem;padding-bottom:.3rem;border-bottom:1.5px solid var(--bd);}
+.rmeal{margin-bottom:.45rem;}
+.rmt{font-size:.53rem;color:var(--ink3);text-transform:uppercase;}
+.rmn{font-size:.7rem;font-weight:700;line-height:1.25;margin-top:1px;}
+.rmc{font-size:.56rem;color:var(--red);}
+.ai-note{background:var(--grnp);border-left:3px solid var(--grn);border-radius:0 10px 10px 0;padding:.8rem .95rem;margin-bottom:.9rem;}
+.ai-note-t{font-size:.65rem;font-weight:800;color:var(--grn);text-transform:uppercase;margin-bottom:.25rem;}
+.ai-note-b{font-size:.8rem;color:var(--ink2);font-style:italic;line-height:1.5;}
+
+.spin{width:34px;height:34px;border:3px solid var(--bd);border-top-color:var(--red);border-radius:50%;animation:sp .75s linear infinite;}
+.spin-sm{width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .75s linear infinite;display:inline-block;vertical-align:middle;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading-wrap{display:flex;flex-direction:column;align-items:center;gap:.85rem;padding:2.5rem;}
+.loading-wrap p{color:var(--ink3);font-style:italic;font-size:.82rem;}
+.toast{position:fixed;bottom:1.2rem;right:1.2rem;background:var(--ink);color:var(--bgw);padding:.55rem .95rem;border-radius:9px;font-size:.76rem;font-weight:600;z-index:9999;transform:translateY(60px);opacity:0;transition:all .28s;box-shadow:var(--s2);max-width:270px;line-height:1.4;}
+.toast.on{transform:none;opacity:1;}
+.empty{text-align:center;padding:2.5rem;color:var(--ink3);}
+.empty-i{font-size:2rem;margin-bottom:.55rem;}
+
+@media(max-width:768px){
+  .nut-strip{grid-template-columns:repeat(3,1fr);}
+  .ns-it:nth-child(4),.ns-it:nth-child(5){display:none;}
+  .week-wrap,.rec-week{grid-template-columns:repeat(4,1fr);}
+  .goal-grid{grid-template-columns:repeat(2,1fr);}
+  .shop-cats{grid-template-columns:repeat(2,1fr);}
+  .dg{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:540px){
+  .wrap{padding:.65rem;}
+  .week-wrap,.rec-week{grid-template-columns:repeat(2,1fr);}
+  .fr2,.fr3{grid-template-columns:1fr;}
+  nav button span:last-child{display:none;}
+  .nut-strip{grid-template-columns:repeat(2,1fr);}
+  .ni-grid{grid-template-columns:repeat(2,1fr);}
+}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP ══ -->
+<div id="setupScreen">
+  <div class="setup-card">
+    <div class="setup-logo">
+      <h1>🍜 Bữa <em>Việt</em></h1>
+      <p>Lên kế hoạch ăn uống cùng nhóm — đồng bộ qua Google Sheets</p>
+    </div>
+
+    <div class="step">
+      <div class="step-n">Bước 1</div>
+      <div class="step-t">Tạo Google Spreadsheet mới</div>
+      <div class="step-d">Vào <a href="https://sheets.new" target="_blank">sheets.new</a> → tạo sheet mới, đặt tên bất kỳ.</div>
+    </div>
+
+    <div class="step" style="border-left-color:var(--grn)">
+      <div class="step-n" style="color:var(--grn)">Bước 2</div>
+      <div class="step-t">Cài Google Apps Script</div>
+      <div class="step-d">
+        Trong Sheet: <code>Tiện ích mở rộng</code> → <code>Apps Script</code> → xoá code cũ → dán nội dung file <code>Code.gs</code> → 💾 Lưu.<br><br>
+        Tiếp: <code>Triển khai</code> → <code>Triển khai mới</code> → Loại: <code>Ứng dụng web</code> → Quyền: <strong>Mọi người</strong> → <code>Triển khai</code> → cấp quyền khi được hỏi → copy URL.
+      </div>
+    </div>
+
+    <div class="step" style="border-left-color:var(--blu)">
+      <div class="step-n" style="color:var(--blu)">Bước 3</div>
+      <div class="step-t">Nhập URL Web App và tên bạn</div>
+      <div class="step-d">Dán URL Web App vào đây:</div>
+      <div class="inp-row">
+        <input type="text" id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+        <button class="btn btn-gh btn-sm" onclick="testConn()">🔌 Kiểm tra</button>
+      </div>
+      <div id="connMsg" class="conn-msg"></div>
+      <div class="step-d" style="margin-top:.65rem">Tên của bạn:</div>
+      <div class="inp-row" style="margin-top:.35rem">
+        <input type="text" id="inputName" placeholder="VD: Nguyễn Lan Anh" maxlength="30">
+      </div>
+    </div>
+
+    <button class="btn btn-r btn-full" onclick="startApp()">🚀 Vào Lập Kế Hoạch</button>
+    <p style="font-size:.69rem;color:#bbb;text-align:center;margin-top:.7rem;">Chia sẻ link GitHub Pages + URL Web App cho các thành viên trong nhóm</p>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <header>
+    <div class="logo">🍜 Bữa <em>Việt</em></div>
+    <nav>
+      <button class="on" onclick="goPage('planner',this)"><span>📅</span><span>Lịch Tuần</span></button>
+      <button onclick="goPage('dishes',this)"><span>🍽</span><span>Món Ăn</span></button>
+      <button onclick="goPage('recommend',this)"><span>✨</span><span>Gợi Ý AI</span></button>
+    </nav>
+    <div class="hdr-r">
+      <span class="sync-pill sp-idle" id="syncPill">☁️</span>
+      <button class="user-pill" onclick="toggleAct()">
+        <div class="av" id="userAv">?</div>
+        <span id="userLbl"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="act-panel" id="actPanel">
+    <div class="act-hd"><span>👥 Hoạt động nhóm</span><button onclick="toggleAct()">✕</button></div>
+    <div class="act-body" id="actBody"><p style="color:#aaa;font-size:.75rem;text-align:center;padding:1rem">Chưa có hoạt động</p></div>
+    <div class="act-ft" id="actFt"></div>
+  </div>
+
+  <div class="wrap">
+    <!-- LỊCH TUẦN -->
+    <div class="page on" id="page-planner">
+      <div class="ph">
+        <div><div class="pt">📅 Lịch Ăn Tuần Này</div><div class="ps">Đồng bộ qua Google Sheets • Kéo thả để đổi chỗ</div></div>
+        <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
+          <button class="btn btn-gh btn-sm" onclick="manualSync()">🔄 Đồng bộ</button>
+          <button class="btn btn-gh btn-sm" onclick="clearWeek()">🗑 Xoá tuần</button>
+        </div>
+      </div>
+      <div class="nut-strip">
+        <div class="ns-it"><div class="ns-v" id="tCal" style="color:#f0c040">0</div><div class="ns-l">Calo/tuần</div><div class="ns-tr"><div class="ns-fi" id="fCal" style="background:#f0c040;width:0"></div></div></div>
+        <div class="ns-it"><div class="ns-v" id="tProt" style="color:#3b82f6">0g</div><div class="ns-l">Đạm</div><div class="ns-tr"><div class="ns-fi" id="fProt" style="background:#3b82f6;width:0"></div></div></div>
+        <div class="ns-it"><div class="ns-v" id="tCarb" style="color:var(--yel)">0g</div><div class="ns-l">Tinh bột</div><div class="ns-tr"><div class="ns-fi" id="fCarb" style="background:var(--yel);width:0"></div></div></div>
+        <div class="ns-it"><div class="ns-v" id="tFat" style="color:var(--grn2)">0g</div><div class="ns-l">Chất béo</div><div class="ns-tr"><div class="ns-fi" id="fFat" style="background:var(--grn2);width:0"></div></div></div>
+        <div class="ns-it"><div class="ns-v" id="tFiber" style="color:#8b5cf6">0g</div><div class="ns-l">Chất xơ</div><div class="ns-tr"><div class="ns-fi" id="fFiber" style="background:#8b5cf6;width:0"></div></div></div>
+      </div>
+      <div class="warn" id="warnBox"><div class="warn-h">⚠️ Thiếu nhóm chất dinh dưỡng</div><div class="warn-chips" id="warnChips"></div></div>
+      <div class="week-wrap" id="weekGrid"></div>
+      <div class="shop">
+        <div class="shop-hd"><h3>🛒 Danh Sách Mua Sắm</h3><small id="shopSub">Tự động từ thực đơn</small></div>
+        <div class="shop-bd"><div class="shop-cats" id="shopCats"><div class="shop-empty">Thêm món vào lịch để tạo danh sách</div></div></div>
+      </div>
+    </div>
+
+    <!-- MÓN ĂN -->
+    <div class="page" id="page-dishes">
+      <div class="ph">
+        <div><div class="pt">🍽 Thư Viện Món Ăn</div><div class="ps" id="dishCount"></div></div>
+        <button class="btn btn-r" onclick="openAdd()">+ Thêm món</button>
+      </div>
+      <div class="tb">
+        <input class="si" id="dishQ" placeholder="🔍 Tìm món…" oninput="renderDishes()">
+        <select class="si" id="typeF" onchange="renderDishes()" style="max-width:140px;">
+          <option value="">Tất cả bữa</option>
+          <option value="breakfast">Bữa sáng</option>
+          <option value="lunch">Bữa trưa</option>
+          <option value="dinner">Bữa tối</option>
+          <option value="any">Linh hoạt</option>
+        </select>
+      </div>
+      <div class="dg" id="dishGrid"></div>
+    </div>
+
+    <!-- GỢI Ý AI -->
+    <div class="page" id="page-recommend">
+      <div class="ph"><div><div class="pt">✨ Gợi Ý Thực Đơn AI</div><div class="ps">AI tạo thực đơn tuần phù hợp mục tiêu</div></div></div>
+      <div class="rec-box">
+        <div style="font-family:'Lora',serif;font-size:1rem;margin-bottom:.8rem">Phương thức gợi ý</div>
+        <div class="mode-tabs">
+          <div class="mtab on" data-m="goal" onclick="switchMode(this)">🎯 Theo mục tiêu</div>
+          <div class="mtab" data-m="profile" onclick="switchMode(this)">📏 Chỉ số cơ thể</div>
+          <div class="mtab" data-m="custom" onclick="switchMode(this)">🧮 Nhu cầu dinh dưỡng</div>
+        </div>
+        <div id="mGoal">
+          <div class="goal-grid">
+            <div class="gc on" data-g="balanced" onclick="pickG(this)"><div class="gc-i">⚖️</div><div class="gc-n">Cân bằng</div></div>
+            <div class="gc" data-g="highprotein" onclick="pickG(this)"><div class="gc-i">💪</div><div class="gc-n">Nhiều đạm</div></div>
+            <div class="gc" data-g="lowcarb" onclick="pickG(this)"><div class="gc-i">🥗</div><div class="gc-n">Ít tinh bột</div></div>
+            <div class="gc" data-g="weightloss" onclick="pickG(this)"><div class="gc-i">🏃</div><div class="gc-n">Giảm cân</div></div>
+            <div class="gc" data-g="muscle" onclick="pickG(this)"><div class="gc-i">🏋️</div><div class="gc-n">Tăng cơ</div></div>
+            <div class="gc" data-g="diabetes" onclick="pickG(this)"><div class="gc-i">🩺</div><div class="gc-n">Tiểu đường</div></div>
+            <div class="gc" data-g="vegan" onclick="pickG(this)"><div class="gc-i">🌱</div><div class="gc-n">Thuần chay</div></div>
+            <div class="gc" data-g="energy" onclick="pickG(this)"><div class="gc-i">⚡</div><div class="gc-n">Năng lượng cao</div></div>
+          </div>
+        </div>
+        <div id="mProfile" style="display:none">
+          <div class="p-box" style="background:var(--bgw)">
+            <h4>📏 Thông số cơ thể</h4>
+            <div class="fr3"><div class="fg"><label>Cân nặng (kg)</label><input type="number" id="pWeight" placeholder="60"></div><div class="fg"><label>Chiều cao (cm)</label><input type="number" id="pHeight" placeholder="165"></div><div class="fg"><label>Tuổi</label><input type="number" id="pAge" placeholder="30"></div></div>
+            <div class="fr2"><div class="fg"><label>Giới tính</label><select id="pGender"><option value="male">Nam</option><option value="female">Nữ</option></select></div><div class="fg"><label>Mức vận động</label><select id="pActivity"><option value="sedentary">Ít</option><option value="light">Nhẹ</option><option value="moderate" selected>Vừa</option><option value="active">Nhiều</option></select></div></div>
+            <div class="fg"><label>Mục tiêu</label><select id="pGoal"><option value="maintain">Duy trì</option><option value="lose">Giảm cân nhẹ</option><option value="gain">Tăng cân</option><option value="muscle">Tăng cơ</option></select></div>
+          </div>
+        </div>
+        <div id="mCustom" style="display:none">
+          <div class="p-box" style="background:var(--blup)">
+            <h4 style="color:var(--blu)">🧮 Nhu cầu dinh dưỡng cả tuần</h4>
+            <div class="ni-grid">
+              <div class="ni"><label>🔥 Calo (kcal)</label><input type="number" id="cCal" placeholder="14000"></div>
+              <div class="ni"><label>💪 Đạm tối thiểu (g)</label><input type="number" id="cProt" placeholder="700"></div>
+              <div class="ni"><label>🌾 Tinh bột tối đa (g)</label><input type="number" id="cCarb" placeholder="1750"></div>
+              <div class="ni"><label>🫒 Chất béo (g)</label><input type="number" id="cFat" placeholder="490"></div>
+              <div class="ni"><label>🥦 Chất xơ (g)</label><input type="number" id="cFiber" placeholder="175"></div>
+              <div class="ni"><label>📝 Ghi chú</label><input type="text" id="cNote" placeholder="ít muối…"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:.55rem;flex-wrap:wrap;">
+          <button class="btn btn-r" style="flex:1;justify-content:center;" onclick="doRec()">✨ Tạo thực đơn tuần</button>
+          <button class="btn btn-g" style="flex:1;justify-content:center;display:none" id="applyBtn" onclick="applyRec()">📅 Áp dụng vào lịch</button>
+        </div>
+      </div>
+      <div id="recOut"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL THÊM/SỬA -->
+<div class="ovl" id="mAdd">
+  <div class="modal">
+    <div class="mt" id="mAddTitle">Thêm Món Mới</div>
+    <div class="fr2">
+      <div class="fg"><label>Tên món *</label><input type="text" id="mName" placeholder="Phở bò…"></div>
+      <div class="fg"><label>Emoji</label><input type="text" id="mEmoji" placeholder="🍜" maxlength="4" style="font-size:1.3rem;text-align:center;"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label>Bữa</label><select id="mType"><option value="any">Linh hoạt</option><option value="breakfast">Sáng</option><option value="lunch">Trưa</option><option value="dinner">Tối</option></select></div>
+      <div class="fg"><label>Nguồn</label><input type="text" id="mSrc" placeholder="Cookpad VN…"></div>
+    </div>
+    <div class="fg">
+      <label>Nguyên liệu</label>
+      <div class="ing-row">
+        <input type="text" class="in" id="ingName" placeholder="Tên nguyên liệu" onkeydown="if(event.key==='Enter'){event.preventDefault();addIng()}">
+        <input type="number" class="iq" id="ingQty" placeholder="SL" min="0" onkeydown="if(event.key==='Enter'){event.preventDefault();addIng()}">
+        <select class="iu" id="ingUnit"><option>g</option><option>ml</option><option>kg</option><option>muỗng</option><option>chén</option><option>cái</option><option>quả</option></select>
+        <button class="btn btn-gh btn-sm" onclick="addIng()">+ Thêm</button>
+      </div>
+      <div class="ing-list" id="ingList"></div>
+    </div>
+    <div class="ai-box">
+      <h4>🤖 Tính dinh dưỡng tự động</h4>
+      <p style="font-size:.68rem;color:#7a6a40;margin-bottom:.45rem;line-height:1.5">Nhập tên & nguyên liệu → AI ước tính</p>
+      <button class="ai-btn" id="aiBtn" onclick="calcNut()">✨ Tự động tính</button>
+    </div>
+    <div class="fr3">
+      <div class="fg"><label>Calo (kcal)</label><input type="number" id="mCal" placeholder="450"></div>
+      <div class="fg"><label>Đạm (g)</label><input type="number" id="mProt" placeholder="25"></div>
+      <div class="fg"><label>Tinh bột (g)</label><input type="number" id="mCarb" placeholder="60"></div>
+    </div>
+    <div class="fr2">
+      <div class="fg"><label>Chất béo (g)</label><input type="number" id="mFat" placeholder="15"></div>
+      <div class="fg"><label>Chất xơ (g)</label><input type="number" id="mFiber" placeholder="4"></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-gh" onclick="closeOvl('mAdd')">Huỷ</button>
+      <button class="btn btn-r" onclick="saveDishModal()">💾 Lưu & Đồng bộ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHỌN MÓN -->
+<div class="ovl" id="mSel">
+  <div class="modal">
+    <div class="mt">Chọn Món Ăn</div>
+    <p style="font-size:.73rem;color:var(--ink3);margin-bottom:.6rem" id="mSelSub"></p>
+    <input class="si" id="selQ" placeholder="🔍 Tìm món…" oninput="renderSel()" style="margin-bottom:.6rem">
+    <div class="sl-list" id="selList"></div>
+    <div class="mf"><button class="btn btn-gh" onclick="closeOvl('mSel')">Đóng</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS=['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','CN'];
+const MEALS=['Sáng','Trưa','Tối'];
+const MC={Sáng:'#f59e0b',Trưa:'#22c55e',Tối:'#ef4444'};
+const ING_CATS={'🥩 Thịt':['thịt bò','thịt heo','thịt gà','thịt ba chỉ','sườn','lòng','vịt','gà','bò','heo'],'🦐 Hải sản':['tôm','mực','cá','cua','nghêu','hải sản'],'🥬 Rau củ':['cà rốt','cải','rau','bắp cải','khổ qua','bí','bông cải','cà chua','hành','tỏi','sả','gừng','ớt','măng','giá'],'🫘 Đậu & Nấm':['đậu hũ','đậu xanh','đậu phộng','nấm','mộc nhĩ'],'🌾 Tinh bột':['gạo','bún','mì','hủ tiếu','bánh phở','bánh mì','bánh tráng','gạo nếp','bột','miến','yến mạch'],'🧂 Gia vị':['nước mắm','muối','tiêu','đường','mật ong','me','dầu','bột cà ri'],'🥚 Sữa & Trứng':['trứng','sữa','kem','phô mai','bơ','nước cốt dừa']};
+function catOf(n){n=n.toLowerCase();for(const[c,kws]of Object.entries(ING_CATS)){if(kws.some(k=>n.includes(k)))return c;}return'📦 Khác';}
+
+let API_URL='',USERNAME='',dishes=[],planner={},tempIngs=[],editId=null,pending=null,dragSrc=null,lastRec=null,recMode='goal',recGoal='balanced',pollTimer=null,cbCnt=0;
+
+/* ══ JSONP (GET — không bị CORS) ══ */
+function jsonp(url){
+  return new Promise((resolve,reject)=>{
+    const name='__bv'+(++cbCnt);
+    const s=document.createElement('script');
+    const sep=url.includes('?')?'&':'?';
+    s.src=url+sep+'callback='+name;
+    s.onerror=()=>{cleanup();reject(new Error('Không kết nối được. Kiểm tra URL và quyền deploy.'));};
+    const t=setTimeout(()=>{cleanup();reject(new Error('Timeout — kiểm tra URL'));},15000);
+    window[name]=data=>{cleanup();resolve(data);};
+    function cleanup(){clearTimeout(t);delete window[name];s.remove();}
+    document.head.appendChild(s);
+  });
+}
+
+/* ══ FormData POST (không trigger CORS preflight) ══ */
+async function gasPost(body){
+  setSyncStatus('busy');
+  try{
+    const fd=new FormData();
+    fd.append('data',JSON.stringify({...body,user:USERNAME}));
+    await fetch(API_URL,{method:'POST',body:fd});
+    setSyncStatus('ok');setTimeout(()=>setSyncStatus('idle'),2200);
+    return{ok:true};
+  }catch(e){
+    setSyncStatus('err');setTimeout(()=>setSyncStatus('idle'),2500);
+    return{ok:false};
+  }
+}
+
+/* ══ SETUP ══ */
+window.addEventListener('DOMContentLoaded',()=>{
+  const u=localStorage.getItem('bv_api'),n=localStorage.getItem('bv_name');
+  if(u)document.getElementById('apiUrl').value=u;
+  if(n)document.getElementById('inputName').value=n;
+});
+
+async function testConn(){
+  const url=document.getElementById('apiUrl').value.trim();
+  if(!url){toast('⚠️ Nhập URL trước!');return;}
+  const msg=document.getElementById('connMsg');
+  msg.style.display='flex';msg.className='conn-msg conn-load';msg.textContent='⏳ Đang kết nối…';
+  try{
+    const d=await jsonp(url+'?action=setup');
+    if(d.ok){msg.className='conn-msg conn-ok';msg.textContent='✅ '+d.msg;}
+    else throw new Error(d.error);
+  }catch(e){
+    msg.className='conn-msg conn-err';msg.textContent='❌ '+e.message;
+  }
+}
+
+async function startApp(){
+  const url=document.getElementById('apiUrl').value.trim();
+  const name=document.getElementById('inputName').value.trim();
+  if(!url){toast('⚠️ Nhập URL Web App!');return;}
+  if(!name){toast('⚠️ Nhập tên của bạn!');return;}
+  API_URL=url;USERNAME=name;
+  localStorage.setItem('bv_api',url);localStorage.setItem('bv_name',name);
+  document.getElementById('userAv').textContent=name.charAt(name.length-1).toUpperCase();
+  document.getElementById('userLbl').textContent=name.split(' ').pop();
+  document.getElementById('actFt').textContent='Đăng nhập: '+name;
+  document.getElementById('setupScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  await loadAll();startPolling();
+}
+
+/* ══ SYNC ══ */
+function setSyncStatus(s){
+  const p=document.getElementById('syncPill');
+  const m={idle:'☁️ sp-idle',busy:'⏳ sp-busy',ok:'✅ sp-ok',err:'❌ sp-err'};
+  const[txt,cls]=(m[s]||'☁️ sp-idle').split(' ');
+  p.textContent=txt;p.className='sync-pill '+cls;
+}
+
+async function loadAll(silent=false){
+  if(!silent)setSyncStatus('busy');
+  try{
+    const d=await jsonp(API_URL+'?action=getAll');
+    if(d.ok){
+      if(d.dishes&&d.dishes.length)dishes=d.dishes;
+      else if(!dishes.length)dishes=defaultDishes();
+      if(d.planner)planner=d.planner;
+      if(d.activity)renderActivity(d.activity);
+    }
+    if(!silent){setSyncStatus('ok');setTimeout(()=>setSyncStatus('idle'),2200);}
+  }catch(e){
+    if(!dishes.length)dishes=defaultDishes();
+    if(!silent){setSyncStatus('err');setTimeout(()=>setSyncStatus('idle'),2500);}
+  }
+  renderWeek();
+  if(document.getElementById('page-dishes').classList.contains('on'))renderDishes();
+}
+
+function startPolling(){if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>loadAll(true),12000);}
+async function manualSync(){toast('🔄 Đang đồng bộ…');await loadAll();toast('✅ Đã đồng bộ!');}
+
+/* ══ PLANNER ══ */
+function getMonday(){const d=new Date(),day=d.getDay();d.setDate(d.getDate()-day+(day===0?-6:1));return d;}
+
+function renderWeek(){
+  const grid=document.getElementById('weekGrid');
+  const mon=getMonday();const today=new Date();today.setHours(0,0,0,0);
+  grid.innerHTML='';
+  for(let di=0;di<7;di++){
+    const dt=new Date(mon);dt.setDate(dt.getDate()+di);dt.setHours(0,0,0,0);
+    const col=document.createElement('div');
+    col.className='dc'+(dt.getTime()===today.getTime()?' today':'');
+    let slots='';
+    MEALS.forEach(meal=>{
+      const key=`${di}_${meal}`,id=planner[key];
+      const dish=id?dishes.find(x=>String(x.id)===String(id)):null;
+      slots+=buildSlot(di,meal,dish);
+    });
+    col.innerHTML=`<div class="dh"><div class="dn">${DAYS[di]}</div><div class="dd">${dt.getDate()}/${dt.getMonth()+1}</div></div><div class="ds">${slots}</div>`;
+    grid.appendChild(col);
+  }
+  updateNut();updateWarn();updateShop();bindDrag();
+}
+
+function buildSlot(di,meal,dish){
+  const c=MC[meal];
+  if(dish)return`<div class="slot filled" data-di="${di}" data-meal="${meal}" draggable="true" onclick="openSel(${di},'${meal}')"><div class="slot-lbl" style="color:${c}">${meal}</div><button class="slot-del" onclick="event.stopPropagation();removeSlot(${di},'${meal}')">✕</button><div class="chip-top"><span class="chip-em">${dish.emoji||'🍽'}</span><span class="chip-nm">${dish.name}</span></div><div class="chip-cal">${dish.cal} kcal</div></div>`;
+  return`<div class="slot" data-di="${di}" data-meal="${meal}" onclick="openSel(${di},'${meal}')"><div class="slot-lbl" style="color:${c}">${meal}</div><div class="slot-empty">+ thêm</div></div>`;
+}
+
+function bindDrag(){
+  document.querySelectorAll('.slot.filled').forEach(el=>{
+    el.addEventListener('dragstart',e=>{dragSrc={di:+el.dataset.di,meal:el.dataset.meal};setTimeout(()=>el.classList.add('drag-src'),0);e.dataTransfer.effectAllowed='move';});
+    el.addEventListener('dragend',()=>document.querySelectorAll('.slot').forEach(s=>s.classList.remove('drag-src','drag-over')));
+  });
+  document.querySelectorAll('.slot').forEach(el=>{
+    el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag-over');});
+    el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+    el.addEventListener('drop',async e=>{
+      e.preventDefault();el.classList.remove('drag-over');
+      if(!dragSrc)return;
+      const di2=+el.dataset.di,m2=el.dataset.meal;
+      const k1=`${dragSrc.di}_${dragSrc.meal}`,k2=`${di2}_${m2}`;
+      if(k1===k2){dragSrc=null;return;}
+      const id1=planner[k1],id2=planner[k2];
+      planner[k2]=id1;if(id2)planner[k1]=id2;else delete planner[k1];
+      dragSrc=null;renderWeek();
+      gasPost({action:'saveSlot',key:k2,dishId:id1});
+      if(id2)gasPost({action:'saveSlot',key:k1,dishId:id2});else gasPost({action:'deleteSlot',key:k1});
+      toast('✅ Đã đổi chỗ!');
+    });
+  });
+}
+
+async function removeSlot(di,meal){const key=`${di}_${meal}`;delete planner[key];renderWeek();await gasPost({action:'deleteSlot',key});}
+async function clearWeek(){if(!confirm('Xoá toàn bộ lịch tuần?'))return;planner={};renderWeek();await gasPost({action:'clearPlanner'});toast('🗑 Đã xoá!');}
+
+function updateNut(){
+  let cal=0,prot=0,carb=0,fat=0,fiber=0;
+  Object.values(planner).forEach(id=>{const d=dishes.find(x=>String(x.id)===String(id));if(d){cal+=+d.cal;prot+=+d.prot;carb+=+d.carb;fat+=+d.fat;fiber+=+d.fiber;}});
+  document.getElementById('tCal').textContent=cal.toLocaleString('vi');
+  document.getElementById('tProt').textContent=prot+'g';
+  document.getElementById('tCarb').textContent=carb+'g';
+  document.getElementById('tFat').textContent=fat+'g';
+  document.getElementById('tFiber').textContent=fiber+'g';
+  const p=(v,t)=>Math.min(100,v/t*100)+'%';
+  document.getElementById('fCal').style.width=p(cal,14000);
+  document.getElementById('fProt').style.width=p(prot,700);
+  document.getElementById('fCarb').style.width=p(carb,1750);
+  document.getElementById('fFat').style.width=p(fat,490);
+  document.getElementById('fFiber').style.width=p(fiber,175);
+}
+
+function updateWarn(){
+  let cal=0,prot=0,carb=0,fat=0,fiber=0,count=0;
+  Object.values(planner).forEach(id=>{const d=dishes.find(x=>String(x.id)===String(id));if(d){cal+=+d.cal;prot+=+d.prot;carb+=+d.carb;fat+=+d.fat;fiber+=+d.fiber;count++;}});
+  const box=document.getElementById('warnBox');
+  if(count<6){box.classList.remove('show');return;}
+  const r=count/21,w=[];
+  if(prot<r*350)w.push('💪 Thiếu Đạm');if(carb<r*600)w.push('🌾 Thiếu Tinh bột');if(fat<r*200)w.push('🫒 Thiếu Chất béo');if(fiber<r*80)w.push('🥦 Thiếu Chất xơ');if(cal<r*8000)w.push('⚡ Calo quá ít');
+  if(w.length){document.getElementById('warnChips').innerHTML=w.map(x=>`<span class="wchip">${x}</span>`).join('');box.classList.add('show');}else box.classList.remove('show');
+}
+
+function updateShop(){
+  const agg={};
+  Object.values(planner).forEach(id=>{const dish=dishes.find(x=>String(x.id)===String(id));if(!dish)return;(dish.ings||[]).forEach(ing=>{const k=ing.name.toLowerCase().trim();if(!agg[k])agg[k]={name:ing.name,qty:0,unit:ing.unit||'',cat:catOf(ing.name)};if(ing.qty)agg[k].qty+=+ing.qty;});});
+  const cats={};Object.values(agg).forEach(i=>{if(!cats[i.cat])cats[i.cat]=[];cats[i.cat].push(i);});
+  const cont=document.getElementById('shopCats');
+  document.getElementById('shopSub').textContent=`${Object.values(agg).length} nguyên liệu từ ${Object.keys(planner).length} bữa`;
+  if(!Object.keys(cats).length){cont.innerHTML='<div class="shop-empty">Thêm món vào lịch để tạo danh sách</div>';return;}
+  cont.innerHTML=Object.entries(cats).map(([cat,items])=>`<div class="shop-cat"><h4>${cat}</h4>${items.map(i=>`<div class="shop-row"><input type="checkbox" class="shop-cb"><span class="shop-nm">${i.name}</span>${i.qty?`<span class="shop-qt">${Math.round(i.qty)}${i.unit}</span>`:''}</div>`).join('')}</div>`).join('');
+}
+
+/* ══ DISHES ══ */
+function renderDishes(){
+  const q=(document.getElementById('dishQ').value||'').toLowerCase(),tf=document.getElementById('typeF').value;
+  const tl={breakfast:'Sáng',lunch:'Trưa',dinner:'Tối',any:'Linh hoạt'};
+  const tc={breakfast:'#7a5800,#fff3cd',lunch:'#064e3b,#d1fae5',dinner:'#7f1d1d,#fee2e2',any:'#312e81,#e0e7ff'};
+  const list=dishes.filter(d=>(!q||d.name.toLowerCase().includes(q)||(d.ings||[]).some(i=>i.name.toLowerCase().includes(q)))&&(!tf||d.type===tf));
+  document.getElementById('dishCount').textContent=`${dishes.length} món • dùng chung với nhóm`;
+  const grid=document.getElementById('dishGrid');
+  if(!list.length){grid.innerHTML=`<div class="empty" style="grid-column:1/-1"><div class="empty-i">🔍</div><p>Không tìm thấy</p></div>`;return;}
+  grid.innerHTML=list.map(d=>{
+    const[clr,bg]=(tc[d.type]||'#312e81,#e0e7ff').split(',');
+    const ing=(d.ings||[]).slice(0,3).map(i=>i.qty?`${i.name}(${i.qty}${i.unit})`:i.name).join(' · ')+((d.ings||[]).length>3?'…':'');
+    return`<div class="dcard"><div class="dthumb">${d.emoji||'🍽'}<span class="dbadge" style="color:${clr};background:${bg}">${tl[d.type]||'?'}</span></div><div class="dbody"><div class="dname">${d.name}</div><div class="dings">🧄 ${ing||'—'}</div><div class="dpills"><span class="pill" style="background:#fee2e2;color:var(--red)">${d.cal}kcal</span><span class="pill" style="background:#dbeafe;color:#1d4ed8">${d.prot}g đạm</span><span class="pill" style="background:#fef9c3;color:#78350f">${d.carb}g bột</span><span class="pill" style="background:#dcfce7;color:var(--grn)">${d.fat}g béo</span></div><div class="dacts"><button class="da" style="background:var(--red);color:#fff" onclick="quickAdd(${d.id})">+ Lịch</button><button class="da" style="background:var(--orgp);color:var(--org)" onclick="openEdit(${d.id})">✏️</button><button class="da" style="background:#fee2e2;color:var(--red)" onclick="delDish(${d.id})">🗑</button></div></div></div>`;
+  }).join('');
+}
+
+async function quickAdd(id){for(let di=0;di<7;di++)for(const m of MEALS){const k=`${di}_${m}`;if(!planner[k]){planner[k]=id;renderWeek();await gasPost({action:'saveSlot',key:k,dishId:id});toast('✅ Đã thêm!');return;}}toast('⚠️ Lịch đã đầy!');}
+async function delDish(id){if(!confirm('Xoá món này?'))return;dishes=dishes.filter(d=>String(d.id)!==String(id));Object.keys(planner).forEach(k=>{if(String(planner[k])===String(id))delete planner[k];});renderDishes();renderWeek();await gasPost({action:'deleteDish',id});toast('🗑 Đã xoá!');}
+
+/* ══ ADD/EDIT ══ */
+function openAdd(){editId=null;tempIngs=[];document.getElementById('mAddTitle').textContent='Thêm Món Mới';['mName','mEmoji','mCal','mProt','mCarb','mFat','mFiber','mSrc','ingName','ingQty'].forEach(i=>document.getElementById(i).value='');document.getElementById('mEmoji').value='🍽';document.getElementById('mType').value='any';document.getElementById('ingList').innerHTML='';openOvl('mAdd');}
+function openEdit(id){const d=dishes.find(x=>String(x.id)===String(id));if(!d)return;editId=id;tempIngs=(d.ings||[]).map(i=>({...i}));document.getElementById('mAddTitle').textContent='Sửa Món Ăn';['mName','mEmoji','mCal','mProt','mCarb','mFat','mFiber','mSrc'].forEach(k=>document.getElementById('m'+k.charAt(0).toUpperCase()+k.slice(1)||'m'+k).value='');document.getElementById('mName').value=d.name;document.getElementById('mEmoji').value=d.emoji||'🍽';document.getElementById('mCal').value=d.cal;document.getElementById('mProt').value=d.prot;document.getElementById('mCarb').value=d.carb;document.getElementById('mFat').value=d.fat;document.getElementById('mFiber').value=d.fiber;document.getElementById('mSrc').value=d.src||'';document.getElementById('mType').value=d.type;renderIngList();openOvl('mAdd');}
+function addIng(){const name=document.getElementById('ingName').value.trim();if(!name)return;const qty=parseFloat(document.getElementById('ingQty').value)||0,unit=document.getElementById('ingUnit').value;tempIngs.push({name,qty,unit});document.getElementById('ingName').value='';document.getElementById('ingQty').value='';renderIngList();document.getElementById('ingName').focus();}
+function removeIng(i){tempIngs.splice(i,1);renderIngList();}
+function renderIngList(){document.getElementById('ingList').innerHTML=tempIngs.map((t,i)=>`<div class="ing-item"><span class="in">${t.name}</span><span class="iq">${t.qty?t.qty+t.unit:''}</span><button onclick="removeIng(${i})">✕</button></div>`).join('');}
+
+async function calcNut(){
+  const name=document.getElementById('mName').value.trim(),ingStr=tempIngs.length?tempIngs.map(i=>i.qty?`${i.qty}${i.unit} ${i.name}`:i.name).join(', '):'';
+  if(!name&&!ingStr){toast('⚠️ Nhập tên hoặc nguyên liệu!');return;}
+  const btn=document.getElementById('aiBtn');btn.disabled=true;btn.innerHTML='<div class="spin-sm"></div> Đang tính…';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:200,messages:[{role:'user',content:`Chuyên gia dinh dưỡng. 1 khẩu phần: "${name||ingStr}"${ingStr?`\nNguyên liệu: ${ingStr}`:''}\nJSON không markdown: {"cal":số,"prot":số,"carb":số,"fat":số,"fiber":số}`}]})});
+    const data=await r.json();
+    const txt=data.content.map(b=>b.text||'').join('').replace(/```[\w]*\n?|```/g,'').trim();
+    const nut=JSON.parse(txt);
+    ['Cal','Prot','Carb','Fat','Fiber'].forEach(k=>document.getElementById('m'+k).value=nut[k.toLowerCase()]||0);
+    toast('✅ Đã tính!');
+  }catch(e){toast('⚠️ Không thể tính tự động.');}
+  btn.disabled=false;btn.innerHTML='✨ Tự động tính';
+}
+
+async function saveDishModal(){
+  const name=document.getElementById('mName').value.trim();if(!name){toast('⚠️ Nhập tên món!');return;}
+  const d={id:editId||Date.now(),name,emoji:document.getElementById('mEmoji').value||'🍽',ings:tempIngs.length?tempIngs:[{name:'hỗn hợp',qty:0,unit:'g'}],cal:+document.getElementById('mCal').value||0,prot:+document.getElementById('mProt').value||0,carb:+document.getElementById('mCarb').value||0,fat:+document.getElementById('mFat').value||0,fiber:+document.getElementById('mFiber').value||0,type:document.getElementById('mType').value,src:document.getElementById('mSrc').value||''};
+  if(editId){const i=dishes.findIndex(x=>String(x.id)===String(editId));dishes[i]=d;}else dishes.push(d);
+  closeOvl('mAdd');renderDishes();await gasPost({action:'saveDish',dish:d});toast(editId?'✅ Đã cập nhật!':'✅ Đã thêm!');
+}
+
+/* ══ SELECT ══ */
+function openSel(di,meal){pending={di,meal};document.getElementById('mSelSub').textContent=`Bữa ${meal} — ${DAYS[di]}`;document.getElementById('selQ').value='';renderSel();openOvl('mSel');}
+function renderSel(){const q=(document.getElementById('selQ').value||'').toLowerCase();const list=dishes.filter(d=>!q||d.name.toLowerCase().includes(q)||(d.ings||[]).some(i=>i.name.toLowerCase().includes(q)));document.getElementById('selList').innerHTML=list.map(d=>`<div class="sl-item" onclick="assignDish(${d.id})"><span style="font-size:1.55rem;flex-shrink:0">${d.emoji||'🍽'}</span><div><div style="font-weight:700;font-size:.82rem">${d.name}</div><div style="font-size:.65rem;color:var(--ink3)">${d.cal}kcal · ${d.prot}g đạm</div></div></div>`).join('')||'<div style="text-align:center;padding:1.5rem;color:var(--ink3)">Không tìm thấy</div>';}
+async function assignDish(id){if(!pending)return;const key=`${pending.di}_${pending.meal}`;planner[key]=id;closeOvl('mSel');renderWeek();await gasPost({action:'saveSlot',key,dishId:id});toast('✅ Đã thêm!');}
+
+/* ══ RECOMMEND ══ */
+function switchMode(el){document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('on'));el.classList.add('on');recMode=el.dataset.m;document.getElementById('mGoal').style.display=recMode==='goal'?'block':'none';document.getElementById('mProfile').style.display=recMode==='profile'?'block':'none';document.getElementById('mCustom').style.display=recMode==='custom'?'block':'none';}
+function pickG(el){document.querySelectorAll('.gc').forEach(c=>c.classList.remove('on'));el.classList.add('on');recGoal=el.dataset.g;}
+
+async function doRec(){
+  const out=document.getElementById('recOut');document.getElementById('applyBtn').style.display='none';
+  out.innerHTML='<div class="loading-wrap"><div class="spin"></div><p>AI đang tạo thực đơn…</p></div>';
+  const gMap={balanced:'cân bằng ~2000kcal/ngày',highprotein:'nhiều đạm ≥140g/ngày',lowcarb:'ít tinh bột <100g/ngày',weightloss:'giảm cân ~1500kcal/ngày',muscle:'tăng cơ nhiều đạm',diabetes:'tiểu đường GI thấp',vegan:'thuần chay',energy:'năng lượng cao'};
+  let ctx='';
+  if(recMode==='goal')ctx=`Mục tiêu: ${gMap[recGoal]||recGoal}`;
+  else if(recMode==='profile')ctx=`Cơ thể: ${document.getElementById('pWeight').value||'?'}kg, ${document.getElementById('pHeight').value||'?'}cm, ${document.getElementById('pAge').value||'?'} tuổi, ${document.getElementById('pGender').value==='male'?'nam':'nữ'}, vận động ${document.getElementById('pActivity').value}, mục tiêu ${document.getElementById('pGoal').value}`;
+  else ctx=`Nhu cầu/tuần: Calo tối đa ${document.getElementById('cCal').value||14000}kcal, Đạm tối thiểu ${document.getElementById('cProt').value||700}g${document.getElementById('cNote').value?' Ghi chú: '+document.getElementById('cNote').value:''}`;
+  const dishList=dishes.slice(0,55).map(d=>`- ${d.name}: cal=${d.cal},prot=${d.prot}g,bữa=${d.type}`).join('\n');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1500,messages:[{role:'user',content:`Chuyên gia dinh dưỡng Việt Nam. ${ctx}.\nMón ăn:\n${dishList}\nJSON thuần không markdown:\n{"days":[{"day":"T2","breakfast":"Tên","lunch":"Tên","dinner":"Tên"},{"day":"T3",...},{"day":"T4",...},{"day":"T5",...},{"day":"T6",...},{"day":"T7",...},{"day":"CN",...}],"summary":"2-3 câu.","weeklyNut":{"cal":0,"prot":0,"carb":0,"fat":0,"fiber":0}}\nChỉ dùng tên trong danh sách.`}]})});
+    const data=await r.json();
+    const txt=data.content.map(b=>b.text||'').join('').replace(/```[\w]*\n?|```/g,'').trim();
+    lastRec=JSON.parse(txt);renderRec(lastRec);document.getElementById('applyBtn').style.display='flex';
+  }catch(e){out.innerHTML='<div class="empty"><div class="empty-i">⚠️</div><p>Không thể tạo thực đơn. Thử lại.</p></div>';}
+}
+
+function renderRec(plan){
+  const out=document.getElementById('recOut');let h='';
+  if(plan.summary)h+=`<div class="ai-note"><div class="ai-note-t">🌿 Nhận xét từ AI</div><div class="ai-note-b">${plan.summary}</div></div>`;
+  if(plan.weeklyNut){const n=plan.weeklyNut;h+=`<div style="background:var(--ink);border-radius:10px;padding:.75rem 1rem;display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.9rem;">${[['🔥 Calo',n.cal+' kcal','#f0c040'],['💪 Đạm',n.prot+'g','#3b82f6'],['🌾 Bột',n.carb+'g','var(--yel)'],['🫒 Béo',n.fat+'g','var(--grn2)'],['🥦 Xơ',n.fiber+'g','#8b5cf6']].map(([l,v,c])=>`<div style="flex:1;min-width:65px;text-align:center;"><div style="font-family:Lora,serif;font-size:.95rem;color:${c};font-weight:700">${v}</div><div style="font-size:.55rem;color:#aaa;text-transform:uppercase">${l}/tuần</div></div>`).join('')}</div>`;}
+  h+='<div class="rec-week">';
+  (plan.days||[]).forEach(day=>{
+    const b=dishes.find(d=>d.name===day.breakfast),l=dishes.find(d=>d.name===day.lunch),dn=dishes.find(d=>d.name===day.dinner);
+    h+=`<div class="rday"><div class="rday-t">${day.day}</div>${['Sáng','Trưa','Tối'].map((m,i)=>{const dish=[b,l,dn][i],raw=[day.breakfast,day.lunch,day.dinner][i];return`<div class="rmeal"><div class="rmt" style="color:${MC[m]}">${m}</div><div class="rmn">${dish?dish.emoji:'🍽'} ${dish?dish.name:raw||'—'}</div>${dish?`<div class="rmc">${dish.cal}kcal</div>`:''}</div>`;}).join('')}</div>`;
+  });
+  h+='</div>';out.innerHTML=h;
+}
+
+async function applyRec(){
+  if(!lastRec||!confirm('Áp dụng thực đơn? Lịch hiện tại sẽ bị thay thế.'))return;
+  planner={};(lastRec.days||[]).forEach((day,di)=>{['breakfast','lunch','dinner'].forEach((k,mi)=>{const d=dishes.find(x=>x.name===day[k]);if(d)planner[`${di}_${MEALS[mi]}`]=d.id;});});
+  renderWeek();await gasPost({action:'clearPlanner'});
+  for(const[key,dishId]of Object.entries(planner))await gasPost({action:'saveSlot',key,dishId});
+  toast('✅ Đã áp dụng!');goPage('planner',document.querySelector('nav button'));
+}
+
+/* ══ ACTIVITY ══ */
+function renderActivity(list){const body=document.getElementById('actBody');if(!list||!list.length){body.innerHTML='<p style="color:#aaa;font-size:.75rem;text-align:center;padding:1rem">Chưa có hoạt động</p>';return;}body.innerHTML=list.map(a=>`<div class="act-item"><div class="av" style="flex-shrink:0">${a.user.charAt(0).toUpperCase()}</div><div><div class="act-user">${a.user}</div><div class="act-act">${a.action}</div><div class="act-t">${a.time}</div></div></div>`).join('');}
+function toggleAct(){document.getElementById('actPanel').classList.toggle('open');}
+
+/* ══ UTILS ══ */
+function goPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));document.getElementById('page-'+id).classList.add('on');btn.classList.add('on');if(id==='dishes')renderDishes();if(id==='planner')renderWeek();}
+function openOvl(id){document.getElementById(id).classList.add('on');}
+function closeOvl(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.ovl').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('on');}));
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3000);}
+
+function defaultDishes(){return[{id:1,name:'Phở bò',emoji:'🍜',ings:[{name:'bánh phở',qty:200,unit:'g'},{name:'thịt bò',qty:150,unit:'g'}],cal:480,prot:28,carb:62,fat:12,fiber:3,type:'breakfast',src:'Truyền thống'},{id:2,name:'Phở gà',emoji:'🍜',ings:[{name:'bánh phở',qty:200,unit:'g'},{name:'thịt gà',qty:150,unit:'g'}],cal:420,prot:30,carb:56,fat:8,fiber:3,type:'breakfast',src:'Truyền thống'},{id:3,name:'Bún bò Huế',emoji:'🍜',ings:[{name:'bún',qty:200,unit:'g'},{name:'thịt bò',qty:100,unit:'g'}],cal:520,prot:32,carb:65,fat:14,fiber:4,type:'breakfast',src:'Cookpad VN'},{id:4,name:'Bánh mì thịt nguội',emoji:'🥖',ings:[{name:'bánh mì',qty:120,unit:'g'},{name:'thịt nguội',qty:60,unit:'g'}],cal:420,prot:18,carb:52,fat:16,fiber:3,type:'breakfast',src:'Cookpad VN'},{id:5,name:'Xôi gà',emoji:'🍚',ings:[{name:'gạo nếp',qty:150,unit:'g'},{name:'thịt gà',qty:100,unit:'g'}],cal:480,prot:22,carb:72,fat:12,fiber:2,type:'breakfast',src:'Cookpad VN'},{id:6,name:'Cháo gà',emoji:'🍲',ings:[{name:'gạo',qty:80,unit:'g'},{name:'thịt gà',qty:100,unit:'g'}],cal:320,prot:20,carb:48,fat:7,fiber:2,type:'breakfast',src:'Cookpad VN'},{id:7,name:'Cơm tấm sườn',emoji:'🍖',ings:[{name:'cơm tấm',qty:200,unit:'g'},{name:'sườn nướng',qty:150,unit:'g'}],cal:720,prot:38,carb:80,fat:28,fiber:4,type:'lunch',src:'Cookpad VN'},{id:8,name:'Cơm gà Hội An',emoji:'🍗',ings:[{name:'cơm',qty:200,unit:'g'},{name:'thịt gà',qty:150,unit:'g'}],cal:560,prot:34,carb:68,fat:16,fiber:3,type:'lunch',src:'Cookpad VN'},{id:9,name:'Bún thịt nướng',emoji:'🍢',ings:[{name:'bún',qty:200,unit:'g'},{name:'thịt heo nướng',qty:120,unit:'g'}],cal:580,prot:30,carb:72,fat:18,fiber:6,type:'lunch',src:'Cookpad VN'},{id:10,name:'Cá kho tộ',emoji:'🐟',ings:[{name:'cá lóc',qty:200,unit:'g'},{name:'cơm',qty:200,unit:'g'}],cal:480,prot:36,carb:55,fat:12,fiber:3,type:'lunch',src:'Cookpad VN'},{id:11,name:'Canh chua cá lóc',emoji:'🐠',ings:[{name:'cá lóc',qty:150,unit:'g'},{name:'cà chua',qty:60,unit:'g'}],cal:320,prot:28,carb:22,fat:10,fiber:5,type:'lunch',src:'Cookpad VN'},{id:12,name:'Bún chả Hà Nội',emoji:'🍢',ings:[{name:'bún',qty:200,unit:'g'},{name:'chả nướng',qty:100,unit:'g'}],cal:540,prot:28,carb:68,fat:18,fiber:5,type:'lunch',src:'Cookpad VN'},{id:13,name:'Lẩu thái hải sản',emoji:'🦐',ings:[{name:'tôm',qty:100,unit:'g'},{name:'mực',qty:80,unit:'g'}],cal:520,prot:44,carb:28,fat:22,fiber:7,type:'dinner',src:'Cookpad VN'},{id:14,name:'Gà nướng muối ớt',emoji:'🍗',ings:[{name:'thịt gà',qty:300,unit:'g'}],cal:460,prot:42,carb:8,fat:28,fiber:2,type:'dinner',src:'Cookpad VN'},{id:15,name:'Bò kho bánh mì',emoji:'🥩',ings:[{name:'thịt bò',qty:200,unit:'g'},{name:'cà rốt',qty:80,unit:'g'}],cal:560,prot:38,carb:42,fat:24,fiber:5,type:'dinner',src:'Cookpad VN'},{id:16,name:'Cá hồi áp chảo',emoji:'🐟',ings:[{name:'cá hồi',qty:200,unit:'g'}],cal:460,prot:42,carb:18,fat:26,fiber:7,type:'dinner',src:'Cookpad VN'},{id:17,name:'Thịt bò xào ớt chuông',emoji:'🌶',ings:[{name:'thịt bò',qty:200,unit:'g'},{name:'ớt chuông',qty:80,unit:'g'}],cal:390,prot:34,carb:16,fat:20,fiber:4,type:'dinner',src:'Cookpad VN'},{id:18,name:'Sườn nướng mật ong',emoji:'🍖',ings:[{name:'sườn non',qty:300,unit:'g'}],cal:580,prot:36,carb:22,fat:38,fiber:1,type:'dinner',src:'Cookpad VN'},{id:19,name:'Nem rán',emoji:'🥢',ings:[{name:'thịt heo xay',qty:100,unit:'g'},{name:'miến',qty:30,unit:'g'}],cal:360,prot:18,carb:34,fat:18,fiber:3,type:'any',src:'Cookpad VN'},{id:20,name:'Cơm gạo lứt đậu hũ',emoji:'🌾',ings:[{name:'gạo lứt',qty:150,unit:'g'},{name:'đậu hũ',qty:100,unit:'g'}],cal:380,prot:14,carb:68,fat:8,fiber:8,type:'any',src:'Cookpad VN'}];}
+</script>
+</body>
+</html>
